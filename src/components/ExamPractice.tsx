@@ -49,7 +49,7 @@ export default function ExamPractice({ grade, exam }: { grade: number; exam: Yaz
       {exam.sorular.map((q, i) => <article className="ysoru" key={i}>
         <h4>Soru {i + 1} · {q.kazanim}</h4>{html(q.baglam)}
         {q.maddeler.map((m, j) => { const id = `${i}-${j}`; return <div className="ymadde" key={id}>
-          <b>{m.h}) · {m.p} puan</b>{html(m.s)}
+          <b>{m.h ? `${m.h}) · ` : ''}{m.p} puan</b>{html(m.s)}
           <label>Cevabın<textarea style={{ width: '100%', minHeight: 100 }} value={draft.answers[id] ?? ''} disabled={draft.submitted} onChange={e => update({ ...draft, answers: { ...draft.answers, [id]: e.target.value } })} /></label>
           {draft.submitted && <><b>Cevap anahtarı</b>{html(m.c)}
             <p className="muted small">Doğruluk, gerekçe ve işlem adımlarını karşılaştır. Ayrıntılı puanlama ölçütü yoksa bu puan yaklaşık öz değerlendirmendir.</p>

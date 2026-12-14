@@ -26,6 +26,7 @@ import {
   type DersVideosu,
   konununKisaVideolari,
   sinavDonemiAcik,
+  acikYazililar,
 } from '../data/content'
 import { getTopicProgress, setTopicProgress } from '../data/learningProgress'
 import { basari, testSonuclari } from '../data/results'
@@ -77,10 +78,13 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
   const [video, setVideo] = useState<DersVideosu | null>(null)
   // Kısa videolar yalnız sınav döneminde (Yazılıya hazırlık açıkken) görünür.
   const [sinavAcik, setSinavAcik] = useState(false)
-  const kisalar = found ? konununKisaVideolari(found.konu) : []
+  // Yazılıya bağlanmış reeller yalnız o yazılı açıkken görünür.
+  const [acikY, setAcikY] = useState<string[] | undefined>(undefined)
+  const kisalar = found ? konununKisaVideolari(found.konu, acikY) : []
 
   useEffect(() => {
     let active = true
+    acikYazililar(grade).then(list => { if (active) setAcikY(list) })
     sinavDonemiAcik(grade).then(acik => {
       if (!active) return
       setSinavAcik(acik)
