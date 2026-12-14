@@ -70,7 +70,7 @@ export default function WrittenExams({ grades, locked }: Props) {
   const allOpen = secili ? secili.sorular.every((_, i) => open[i]) : false
   // Kısa tekrar videoları: seçili senaryonun kazanımlarındaki konular (senaryo yoksa sınıfın tümü).
   const kisaGruplar = file && file.acik !== false
-    ? kisaVideoGruplari(grade, secili ? new Set(secili.sorular.map(s => s.kazanim)) : undefined)
+    ? kisaVideoGruplari(grade, secili ? yaziliKapsami(file.sinavlar, secili) : undefined)
     : []
 
   return (
@@ -251,9 +251,14 @@ export default function WrittenExams({ grades, locked }: Props) {
   )
 }
 
+// Aynı dönem ve yazılının bütün senaryoları ortak kapsamı paylaşır: senaryo hangi kazanımı sormasa da o yazılının konularının videoları görünür.
+function yaziliKapsami(sinavlar: { donem: number; yazili: number; sorular: { kazanim: string }[] }[], secili: { donem: number; yazili: number }) {
+  return new Set(sinavlar.filter(s => s.donem === secili.donem && s.yazili === secili.yazili).flatMap(s => s.sorular.map(q => q.kazanim)))
+}
+
 function KisaTekrar({ grade, gruplar, locked }: { grade: number; gruplar: ReturnType<typeof kisaVideoGruplari>; locked?: Set<string> }) {
   return (
-    <div className="yfoyler kisa-tekrar">
+    <div className="kisa-tekrar">
       <b>Kısa tekrar videoları</b>
       <p className="muted small">Bu yazılının konularına göre seçilmiş kısa videolar. Kilitli konular, Derslerim'deki sırayla açılır.</p>
       {gruplar.map(g => {

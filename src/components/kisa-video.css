@@ -1,12 +1,16 @@
 /* Kısa videolar (Reels) */
-.kisa-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.kisa-liste { list-style: none; margin: 10px 0 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: 148px; align-items: start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.kisa-liste > li { display: block; scroll-snap-align: start; min-width: 0; }
+.kisa-tekrar { margin: 10px 0 14px; padding: 12px; border: 1px solid rgba(148, 163, 184, .45); border-radius: 12px; min-width: 0; }
+.kisa-tekrar > p { margin: 4px 0 0; }
+@media (max-width: 640px) { .kisa-liste { grid-auto-columns: 128px; gap: 10px; } }
 .kisa-kart { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
 .kisa-kart:disabled { cursor: not-allowed; opacity: .55; }
 .kisa-kapak { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #1b1b1f; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
 .kisa-kapak img, .kisa-kapak video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .kisa-ikon { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; }
 .kisa-sure { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; font-weight: 700; }
-.kisa-baslik { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.kisa-baslik { font-size: 13px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .kisa-kart:not(:disabled):hover .kisa-kapak { outline: 3px solid #7c5cff; }
 .kisa-grup { margin-top: 14px; }
 .kisa-grup > b { display: block; font-size: 14px; }
