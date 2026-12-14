@@ -1,14 +1,17 @@
 import ExamPractice from './ExamPractice'
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
+import { KisaVideoListesi } from './KisaVideolar'
 import {
   foyAdresi,
+  kisaVideoGruplari,
   icerikHtml,
   yazililar,
   type YaziliDosyasi,
 } from '../data/content'
 
-type Props = { grades: number[] }
+// locked: Derslerim'deki kilitler (grade|kod); kilitli konunun kısa videoları da kilitli kalır.
+type Props = { grades: number[]; locked?: Set<string> }
 
 const KEY = 'kimya-kocum-yazili-secim'
 
@@ -29,7 +32,7 @@ function loadSelection(): Record<number, string> {
   }
 }
 
-export default function WrittenExams({ grades }: Props) {
+export default function WrittenExams({ grades, locked }: Props) {
   const [grade, setGrade] = useState(grades[0])
   const [data, setData] = useState<Record<number, YaziliDosyasi | null>>({})
   const [selection, setSelection] = useState<Record<number, string>>(loadSelection)
@@ -65,6 +68,10 @@ export default function WrittenExams({ grades }: Props) {
   }
 
   const allOpen = secili ? secili.sorular.every((_, i) => open[i]) : false
+  // Kısa tekrar videoları: seçili senaryonun kazanımlarındaki konular (senaryo yoksa sınıfın tümü).
+  const kisaGruplar = file && file.acik !== false
+    ? kisaVideoGruplari(grade, secili ? new Set(secili.sorular.map(s => s.kazanim)) : undefined)
+    : []
 
   return (
     <section className="card yazili">
@@ -119,6 +126,8 @@ export default function WrittenExams({ grades }: Props) {
           </ul>
         </div>
       )}
+
+      {file && file.acik !== false && !secili && kisaGruplar.length > 0 && <KisaTekrar grade={grade} gruplar={kisaGruplar} locked={locked} />}
 
       {file && secili && (
         <>
@@ -182,6 +191,8 @@ export default function WrittenExams({ grades }: Props) {
             </div>
           </div>
 
+          {kisaGruplar.length > 0 && <KisaTekrar grade={grade} gruplar={kisaGruplar} locked={locked} />}
+
           <ExamPractice key={`${grade}-${secili.id}`} grade={grade} exam={secili} />
           <details><summary>Serbest çalışma · sorular ve cevap anahtarı</summary>
           <article className="ykagit">
@@ -237,5 +248,23 @@ export default function WrittenExams({ grades }: Props) {
         </>
       )}
     </section>
+  )
+}
+
+function KisaTekrar({ grade, gruplar, locked }: { grade: number; gruplar: ReturnType<typeof kisaVideoGruplari>; locked?: Set<string> }) {
+  return (
+    <div className="yfoyler kisa-tekrar">
+      <b>Kısa tekrar videoları</b>
+      <p className="muted small">Bu yazılının konularına göre seçilmiş kısa videolar. Kilitli konular, Derslerim'deki sırayla açılır.</p>
+      {gruplar.map(g => {
+        const kilitli = locked?.has(`${grade}|${g.kod}`) ?? false
+        return (
+          <div key={g.kod} className="kisa-grup">
+            <b>{g.kod} · {g.ad}</b>
+            <KisaVideoListesi liste={g.liste.map(r => ({ ...r, konu: `${g.kod} · ${g.ad}` }))} kilitli={kilitli} kilitNedeni="Önceki konuyu tamamlayınca açılır" />
+          </div>
+        )
+      })}
+    </div>
   )
 }

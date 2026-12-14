@@ -9,6 +9,7 @@ import DeneyFoyuKart from './DeneyFoyuKart'
 import DeneyKontrol from './DeneyKontrol'
 import LabPaketiKart from './LabPaketiKart'
 import VideoLesson from './VideoLesson'
+import { KisaVideoListesi } from './KisaVideolar'
 import './video.css'
 import {
   etkinlikler,
@@ -23,6 +24,8 @@ import {
   deneyKayitlari,
   dersVideolari,
   type DersVideosu,
+  konununKisaVideolari,
+  sinavDonemiAcik,
 } from '../data/content'
 import { getTopicProgress, setTopicProgress } from '../data/learningProgress'
 import { basari, testSonuclari } from '../data/results'
@@ -36,7 +39,7 @@ type Props = {
   onBack: () => void
 }
 
-export type TopicTab = 'video' | 'anlatim' | 'deney' | 'test' | 'etkinlik'
+export type TopicTab = 'video' | 'kisa' | 'anlatim' | 'deney' | 'test' | 'etkinlik'
 type Tab = TopicTab
 
 type ActiveTest = { id: string; index: number; baslik: string }
@@ -72,6 +75,21 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
   const [foyler, setFoyler] = useState<DeneyFoyu[] | null>(null)
   const [lablar, setLablar] = useState<LabPaketi[]>([])
   const [video, setVideo] = useState<DersVideosu | null>(null)
+  // Kısa videolar yalnız sınav döneminde (Yazılıya hazırlık açıkken) görünür.
+  const [sinavAcik, setSinavAcik] = useState(false)
+  const kisalar = found ? konununKisaVideolari(found.konu) : []
+
+  useEffect(() => {
+    let active = true
+    sinavDonemiAcik(grade).then(acik => {
+      if (!active) return
+      setSinavAcik(acik)
+      if (!acik) setTab(t => (t === 'kisa' ? 'anlatim' : t))
+    })
+    return () => {
+      active = false
+    }
+  }, [grade])
 
   useEffect(() => {
     let active = true
@@ -174,6 +192,7 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
         <div className="tabs" role="tablist">
           {([
             ['video', 'Video', !!video],
+            ['kisa', `Kısa videolar (${kisalar.length})`, sinavAcik && kisalar.length > 0],
             ['anlatim', 'Anlatım', konu.anlatim],
             ['deney', 'Deneyler', deneyler.length > 0 || foyVar || lablar.length > 0],
             ['test', `Testler (${konu.seviyeler.length + konu.baglam.length})`, true],
@@ -213,6 +232,14 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
             {konu.anlatim && <button type="button" className="btn-secondary" onClick={() => { setTab('anlatim'); window.scrollTo({ top: 0 }) }}>Yazılı anlatımı aç</button>}
             <button type="button" className="primary-button" onClick={() => { setTab('test'); window.scrollTo({ top: 0 }) }}>Testlere geç ›</button>
           </div>
+        </section>
+      )}
+
+      {tab === 'kisa' && sinavAcik && kisalar.length > 0 && (
+        <section className="card">
+          <h3 className="card-title"><Icon name="play" /> Kısa tekrar videoları</h3>
+          <p className="muted small">Sınav dönemine özel kısa tekrar videoları. Birine dokun; bitince sıradaki başlar, kaydırarak geçebilirsin.</p>
+          <KisaVideoListesi liste={kisalar} />
         </section>
       )}
 

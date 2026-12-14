@@ -40,6 +40,17 @@ export type Konu = {
   etkinlik: number
   video?: DersVideosu
   cozumler?: CozumVideosu[]
+  kisaVideolar?: KisaVideo[]
+}
+
+// Kısa videolar (Reels): öğretmen panelde seçer; yalnız seçilenler ve yalnız
+// sınav dönemi (Yazılıya hazırlık anahtarı) açıkken öğrenciye görünür.
+export type KisaVideo = {
+  id: string
+  baslik: string
+  secili?: boolean
+  kapak?: string
+  video: DersVideosu
 }
 
 // Ders Video Atölyesi › Çözüm Atölyesi'nde hazırlanan soru çözüm videosu.
@@ -99,6 +110,7 @@ function altyazilariEsle(data: Record<string, SinifMufredat>) {
         for (const konu of bolum.konular ?? []) {
           if (konu.video) konu.video = videoAltyazisiEsle(konu.video)
           for (const c of konu.cozumler ?? []) if (c?.video) c.video = videoAltyazisiEsle(c.video)
+          for (const r of konu.kisaVideolar ?? []) if (r?.video) r.video = videoAltyazisiEsle(r.video)
         }
       }
     }
@@ -187,6 +199,25 @@ export function sureYazi(seconds: number): string {
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`
+}
+
+// Bir konunun öğrenciye açılabilecek kısa videoları (seçili ve dosyası olanlar).
+export function konununKisaVideolari(konu: Konu): KisaVideo[] {
+  return (konu.kisaVideolar ?? []).filter(r => r && r.secili === true && !!r.video?.src)
+}
+
+// Sınıfın seçili kısa videoları, konu sırasıyla. `kazanimlar` verilirse yalnız o
+// kazanımları kapsayan konular (ör. seçili yazılı senaryosunun kazanımları).
+export function kisaVideoGruplari(grade: number, kazanimlar?: Set<string>) {
+  return tumKonular(grade)
+    .filter(({ konu }) => !kazanimlar || konu.kazanimlar.some(k => kazanimlar.has(k)))
+    .map(({ konu }) => ({ kod: konu.kod, ad: konu.ad, liste: konununKisaVideolari(konu) }))
+    .filter(g => g.liste.length > 0)
+}
+
+// Sınav dönemi açık mı? (Panel › Yazılı ve senaryolar › yazılıya hazırlık anahtarı.)
+export function sinavDonemiAcik(grade: number): Promise<boolean> {
+  return load<YaziliDosyasi>(`${grade}/yazili.json`, 'json').then(d => d.acik !== false, () => false)
 }
 
 export function dersVideolari(grade: number): Promise<Record<string, DersVideosu>> {

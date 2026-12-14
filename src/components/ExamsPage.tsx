@@ -75,7 +75,7 @@ export default function ExamsPage({ grades, label, showWritten = true, onlyWritt
 
   return (
     <div className="stack">
-      {showWritten && sets.length > 0 && <WrittenExams key={sets.map(item => item.grade).join('-')} grades={sets.map(item => item.grade)} />}
+      {showWritten && sets.length > 0 && <WrittenExams key={sets.map(item => item.grade).join('-')} grades={sets.map(item => item.grade)} locked={locked} />}
 
       {sets.length === 0 && (
         <section className="card coming">
