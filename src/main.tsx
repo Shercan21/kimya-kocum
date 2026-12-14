@@ -26,3 +26,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   })
 }
 
+// Videolarda sağ tık menüsünü (“Videoyu farklı kaydet”) kapat: ders ve kısa videolar indirilemesin.
+document.addEventListener('contextmenu', e => {
+  const t = e.target as Element | null
+  if (t && t.closest && t.closest('video, .video-frame, .kisa-cerceve, .kisa-kapak')) e.preventDefault()
+}, { capture: true })
