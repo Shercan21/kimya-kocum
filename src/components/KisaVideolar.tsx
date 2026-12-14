@@ -27,7 +27,7 @@ export function KisaVideoListesi({ liste, kilitli = false, kilitNedeni }: { list
               <span className="kisa-kapak">
                 {r.kapak
                   ? <img src={icerikYolu(r.kapak)} alt="" loading="lazy" />
-                  : <video src={`${videoAdresi(r.video.src)}#t=1`} preload="metadata" muted playsInline />}
+                  : <video src={`${videoAdresi(r.video.src)}#t=1`} preload="metadata" muted playsInline controlsList="nodownload" />}
                 <span className="kisa-ikon">{kilitli ? <Icon name="lock" size={18} /> : <Icon name="play" size={18} />}</span>
                 {r.video.sure > 0 && <span className="kisa-sure">{sureYazi(r.video.sure)}</span>}
               </span>
@@ -97,6 +97,8 @@ export function KisaVideoOynatici({ liste, baslangic, onClose }: { liste: KisaVi
           src={videoAdresi(r.video.src)}
           playsInline
           autoPlay
+          controlsList="nodownload"
+          disablePictureInPicture
           onClick={degistir}
           onEnded={() => { if (i < liste.length - 1) git(1); else setDurdu(true) }}
         />
