@@ -70,7 +70,7 @@ export default function WrittenExams({ grades, locked }: Props) {
   const allOpen = secili ? secili.sorular.every((_, i) => open[i]) : false
   // Kısa tekrar videoları: seçili senaryonun kazanımlarındaki konular (senaryo yoksa sınıfın tümü).
   const kisaGruplar = file && file.acik !== false
-    ? kisaVideoGruplari(grade, secili ? yaziliKapsami(file.sinavlar, secili) : undefined)
+    ? kisaVideoGruplari(grade, secili ? yaziliKapsami(file.sinavlar, secili) : undefined, secili ? `${secili.donem}-${secili.yazili}` : undefined)
     : []
 
   return (
@@ -213,8 +213,8 @@ export default function WrittenExams({ grades, locked }: Props) {
                 </div>
                 <Html className="ybaglam" html={soru.baglam} />
                 {soru.maddeler.map(madde => (
-                  <div key={madde.h} className="ymadde">
-                    <b>{madde.h})</b>
+                  <div key={madde.h || 'tek'} className="ymadde">
+                    {madde.h && <b>{madde.h})</b>}
                     <Html html={madde.s} />
                     <span className="yp">{madde.p} p</span>
                     {open[i] && (

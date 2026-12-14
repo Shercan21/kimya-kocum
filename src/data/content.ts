@@ -49,6 +49,8 @@ export type KisaVideo = {
   id: string
   baslik: string
   secili?: boolean
+  // Panelde işaretlenen yazılılar ("1-2" = 1. dönem 2. yazılı). Boşsa konunun kazanımlarına göre gösterilir.
+  yazililar?: string[]
   kapak?: string
   video: DersVideosu
 }
@@ -202,22 +204,35 @@ export function sureYazi(seconds: number): string {
 }
 
 // Bir konunun öğrenciye açılabilecek kısa videoları (seçili ve dosyası olanlar).
-export function konununKisaVideolari(konu: Konu): KisaVideo[] {
-  return (konu.kisaVideolar ?? []).filter(r => r && r.secili === true && !!r.video?.src)
+// `acikYazili` verilirse yazılıya bağlanmış reellerden yalnız açık yazılılara ait olanlar kalır.
+export function konununKisaVideolari(konu: Konu, acikYazili?: string[]): KisaVideo[] {
+  return (konu.kisaVideolar ?? []).filter(r => r && r.secili === true && !!r.video?.src
+    && (!acikYazili || !r.yazililar?.length || r.yazililar.some(y => acikYazili.includes(y))))
 }
 
 // Sınıfın seçili kısa videoları, konu sırasıyla. `kazanimlar` verilirse yalnız o
 // kazanımları kapsayan konular (ör. seçili yazılı senaryosunun kazanımları).
-export function kisaVideoGruplari(grade: number, kazanimlar?: Set<string>) {
+// `yazili` ("1-2") verilirse: o yazılıya bağlanmış reeller gösterilir; yazılı bağlanmamış eski reeller
+// yalnız konuları o yazılının kapsamındaysa gösterilir. Başka yazılıya bağlı reel görünmez.
+export function kisaVideoGruplari(grade: number, kazanimlar?: Set<string>, yazili?: string) {
   return tumKonular(grade)
-    .filter(({ konu }) => !kazanimlar || konu.kazanimlar.some(k => kazanimlar.has(k)))
-    .map(({ konu }) => ({ kod: konu.kod, ad: konu.ad, liste: konununKisaVideolari(konu) }))
+    .map(({ konu }) => {
+      const kapsamda = !kazanimlar || konu.kazanimlar.some(k => kazanimlar.has(k))
+      const liste = konununKisaVideolari(konu).filter(r =>
+        yazili && r.yazililar?.length ? r.yazililar.includes(yazili) : kapsamda)
+      return { kod: konu.kod, ad: konu.ad, liste }
+    })
     .filter(g => g.liste.length > 0)
 }
 
 // Sınav dönemi açık mı? (Panel › Yazılı ve senaryolar › yazılıya hazırlık anahtarı.)
 export function sinavDonemiAcik(grade: number): Promise<boolean> {
   return load<YaziliDosyasi>(`${grade}/yazili.json`, 'json').then(d => d.acik !== false, () => false)
+}
+
+// Açık yazılılar ("1-2" gibi). Panelde seçim yapılmamışsa undefined: hepsi açık sayılır.
+export function acikYazililar(grade: number): Promise<string[] | undefined> {
+  return load<YaziliDosyasi>(`${grade}/yazili.json`, 'json').then(d => Array.isArray(d.acikYazili) ? d.acikYazili : undefined, () => undefined)
 }
 
 export function dersVideolari(grade: number): Promise<Record<string, DersVideosu>> {
@@ -322,6 +337,8 @@ export type YaziliSinav = {
 export type YaziliFoy = { id: string; baslik: string; aciklama?: string; pdf: string; boyut?: number; aktif?: boolean }
 export type YaziliDosyasi = {
   acik?: boolean
+  // Panel › Hangi yazılı açık: ["1-2"] ise yalnız 1. dönem 2. yazılının senaryoları görünür.
+  acikYazili?: string[]
   kapaliMesaj?: string
   foyler?: YaziliFoy[]
   sinavlar: YaziliSinav[]
@@ -331,9 +348,19 @@ export type YaziliDosyasi = {
 
 export function yazililar(grade: number) {
   // Panelde "Yazılıya hazırlık" kapatılınca senaryolar ve föyler gizlenir; yalnız kapalı mesajı görünür.
-  return load<YaziliDosyasi>(`${grade}/yazili.json`, 'json').then(d => d.acik === false
-    ? { ...d, sinavlar: [], foyler: [] }
-    : { ...d, sinavlar: d.sinavlar.filter(s => s.aktif !== false), foyler: (d.foyler ?? []).filter(f => f.aktif !== false && /^pdf\/[\w/-]+\.pdf$/.test(f.pdf)) })
+  return load<YaziliDosyasi>(`${grade}/yazili.json`, 'json').then(d => {
+    // Yazılı listesi (çipler): kayıtlı liste + panelde eklenen senaryoların yazılıları.
+    const tumu = [...d.tumu ?? [], ...d.sinavlar.map(s => ({ donem: s.donem, yazili: s.yazili }))]
+      .filter((t, i, a) => a.findIndex(x => x.donem === t.donem && x.yazili === t.yazili) === i)
+    if (d.acik === false) return { ...d, tumu, sinavlar: [], foyler: [] }
+    const acikY = Array.isArray(d.acikYazili) ? d.acikYazili : undefined
+    return {
+      ...d,
+      tumu,
+      sinavlar: d.sinavlar.filter(s => s.aktif !== false && (!acikY || acikY.includes(`${s.donem}-${s.yazili}`))),
+      foyler: (d.foyler ?? []).filter(f => f.aktif !== false && /^pdf\/[\w/-]+\.pdf$/.test(f.pdf)),
+    }
+  })
 }
 
 export function foyAdresi(foy: YaziliFoy) {
