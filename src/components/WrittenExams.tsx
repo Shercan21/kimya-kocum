@@ -2,6 +2,7 @@ import ExamPractice from './ExamPractice'
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { KisaVideoListesi } from './KisaVideolar'
+import YaziliCozumVideosu from './YaziliCozumVideosu'
 import {
   foyAdresi,
   kisaVideoGruplari,
@@ -232,6 +233,7 @@ export default function WrittenExams({ grades, locked }: Props) {
                 >
                   {open[i] ? 'Cevabı gizle' : 'Cevabı göster'}
                 </button>
+                <YaziliCozumVideosu grade={grade} baglam={soru.baglam} />
               </section>
             ))}
 

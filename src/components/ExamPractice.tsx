@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { icerikHtml, type YaziliSinav } from '../data/content'
 import { saveExam, SKILLS, type ExamRecord } from '../data/skillReport'
+import YaziliCozumVideosu from './YaziliCozumVideosu'
 
 type Draft = { id: string; signature: string; started: number; submitted: boolean; answers: Record<string, string>; points: Record<string, number>; saved: boolean }
 export default function ExamPractice({ grade, exam }: { grade: number; exam: YaziliSinav }) {
@@ -56,6 +57,7 @@ export default function ExamPractice({ grade, exam }: { grade: number; exam: Yaz
             <label>Verdiğin puan (0–{m.p}) <input type="number" min={0} max={m.p} step="any" value={draft.points[id] ?? ''} disabled={draft.saved} onChange={e => { const points = { ...draft.points }; if (e.target.value === '') delete points[id]; else points[id] = Number(e.target.value); update({ ...draft, points }) }} /></label>
           </>}
         </div> })}
+        {draft.submitted && <YaziliCozumVideosu grade={grade} baglam={q.baglam} />}
       </article>)}
       {!draft.submitted && <button className="primary-button" onClick={() => { if (window.confirm('Cevapların kilitlenecek ve cevap anahtarı açılacak. Bitirmek istiyor musun?')) update({ ...draft, submitted: true }) }}>Bitir ve kendini değerlendir</button>}
       {draft.submitted && !draft.saved && <button className="primary-button" onClick={save}>Öz değerlendirmeyi karneme kaydet</button>}

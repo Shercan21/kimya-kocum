@@ -145,6 +145,15 @@ export function cozumAnahtari(soruId: string | undefined, testId: string, seviye
   return ham.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80)
 }
 
+// Yazılı senaryo sorusunun çözüm videosu anahtarı: bağlam metninden (etiketsiz, ilk 120 karakter) türetilir.
+// Aynı soru farklı senaryolarda da aynı anahtarı alır. Atölyedeki paket üretici de aynı kuralı kullanır.
+export function yaziliCozumAnahtari(baglam: string): string {
+  const metin = String(baglam || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
+  let h = 5381
+  for (let i = 0; i < metin.length; i++) h = (Math.imul(h, 33) ^ metin.charCodeAt(i)) >>> 0
+  return 'yz-' + h.toString(36)
+}
+
 export function cozumVideosu(grade: number, anahtar: string): DersVideosu | null {
   for (const { konu } of tumKonular(grade)) {
     const c = (konu.cozumler ?? []).find(x => x?.anahtar === anahtar && x.video?.src)
