@@ -57,3 +57,26 @@ export function sayfaSay(sayfa: string) {
     }
   })
 }
+
+// Olay sayacı: video izlenme ve PDF indirme. Aynı oturumda aynı olay bir kez sayılır.
+// GoatCounter panelinde "olaylar" (events) bölümünde görünür; öğrenci görmez.
+const sayilanlar = new Set<string>()
+export function olaySay(yol: string, baslik: string) {
+  if (typeof window === 'undefined' || !navigator.onLine) return
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return
+  if (isTeacher(readHesap())) return
+  if (sayilanlar.has(yol)) return
+  sayilanlar.add(yol)
+  yukle().then(() => {
+    try {
+      window.goatcounter?.count?.({ path: yol, title: baslik, event: true })
+    } catch {
+      /* sayaç çalışmazsa uygulama etkilenmez */
+    }
+  })
+}
+
+// Video yolundan sade bir kimlik: "video/9/kisa-111-gun9ree.mp4" -> "9/kisa-111-gun9ree"
+export function videoKimligi(src: string) {
+  return src.replace(/^.*?video\//, '').replace(/\.[a-z0-9]+(\?.*)?$/i, '')
+}

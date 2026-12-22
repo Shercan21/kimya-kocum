@@ -60,6 +60,9 @@ self.addEventListener('fetch', event => {
   }
   if (url.origin !== self.location.origin) return
 
+  // Föy yönlendirme sayfaları (Instagram DM linkleri): ağdan açılır, uygulama kabuğu yerine önbelleğe yazılmaz.
+  if (url.pathname.startsWith(BASE + 'foy/')) return
+
   // Sayfa açılışları
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -1,4 +1,5 @@
 import ExamPractice from './ExamPractice'
+import { olaySay } from '../data/sayac'
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { KisaVideoListesi } from './KisaVideolar'
@@ -120,7 +121,7 @@ export default function WrittenExams({ grades, locked }: Props) {
                   {foy.baslik}
                   {foy.aciklama && <small className="muted"> · {foy.aciklama}</small>}
                 </span>
-                <a className="btn-secondary" href={foyAdresi(foy)} target="_blank" rel="noopener" download={`${foy.baslik}.pdf`}>
+                <a className="btn-secondary" href={foyAdresi(foy)} target="_blank" rel="noopener" download={`${foy.baslik}.pdf`} onClick={() => olaySay(`indirme/foy/${grade}/${foy.id}`, `Föy PDF · ${foy.baslik}`)}>
                   PDF indir
                 </a>
               </li>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>10. Sınıf 2. Yazılıya Hazırlık Föyü · Kimya Koçum</title>
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f6f3ff;color:#2d1b69;text-align:center}a{color:#6d28d9;font-weight:700}</style>
+</head>
+<body>
+<main><p>Föyün açılıyor…</p><p><a id="l" href="https://kimya-kocun-reklam.dependablepin4.chatgpt.site/content/icerik/pdf/10/foy-167eb107.pdf">Açılmazsa buraya dokun</a></p></main>
+<script>
+// Instagram DM föy linki: indirmeyi sayar (GoatCounter, kişisel veri yok), sonra güncel föy PDF'ini açar.
+(function () {
+  var G = '10', ROOT = 'https://kimya-kocun-reklam.dependablepin4.chatgpt.site/content/';
+  var hedef = 'https://kimya-kocun-reklam.dependablepin4.chatgpt.site/content/icerik/pdf/10/foy-167eb107.pdf', gitti = false, sayildi = false, adres = false;
+  function git() { if (gitti || !sayildi || !adres) return; gitti = true; location.replace(hedef); }
+  function zorla() { sayildi = adres = true; git(); }
+  setTimeout(zorla, 2500);
+  try {
+    var img = new Image();
+    img.onload = img.onerror = function () { sayildi = true; git(); };
+    img.src = 'https://shercankimya.goatcounter.com/count?e=true&p=' + encodeURIComponent('indirme/foy-dm/' + G)
+      + '&t=' + encodeURIComponent('Föy PDF (Instagram DM) · ' + G + '. sınıf') + '&rnd=' + Math.random().toString(36).slice(2);
+  } catch (e) { sayildi = true; }
+  fetch(ROOT + 'icerik/' + G + '/yazili.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    var f = (d.foyler || []).filter(function (x) { return x && x.pdf && x.aktif !== false; });
+    if (f.length) { hedef = ROOT + 'icerik/' + f[f.length - 1].pdf; document.getElementById('l').href = hedef; }
+  }).catch(function () {}).then(function () { adres = true; git(); });
+})();
+</script>
+</body>
+</html>

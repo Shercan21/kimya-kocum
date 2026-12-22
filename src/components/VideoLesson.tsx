@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { olaySay, videoKimligi } from '../data/sayac'
 import Icon from './Icon'
 import { sureYazi, videoAdresi, type DersVideosu, type VideoSoru } from '../data/content'
 import './video.css'
@@ -206,7 +207,7 @@ export default function VideoLesson({ video, onEnded }: Props) {
           onTimeUpdate={zaman}
           onSeeked={() => ref.current && setNow(ref.current.currentTime)}
           onEnded={onEnded}
-          onPlay={() => setOynuyor(true)}
+          onPlay={() => { setOynuyor(true); olaySay(`izlenme/ders/${videoKimligi(video.src)}`, `Video · ${videoKimligi(video.src)}`) }}
           onPause={() => setOynuyor(false)}
           onLoadedMetadata={() => { const el = ref.current; if (el && Number.isFinite(el.duration)) setSure(el.duration) }}
           onVolumeChange={() => setSessiz(!!ref.current?.muted)}
