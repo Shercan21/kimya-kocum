@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { olaySay } from '../data/sayac'
 import { icerikHtml, type YaziliSinav } from '../data/content'
 
 // Senaryoyu yazdırılabilir kâğıt olarak açar; tarayıcının "PDF olarak kaydet" seçeneğiyle indirilir.
@@ -40,8 +41,8 @@ export default function SenaryoPdf({ grade, exam }: Props) {
   return (
     <>
       <div className="yindir">
-        <button type="button" className="btn-secondary" onClick={() => setMod('soru')}>PDF indir</button>
-        <button type="button" className="btn-secondary" onClick={() => setMod('cozumlu')}>Çözümlü PDF indir</button>
+        <button type="button" className="btn-secondary" onClick={() => { setMod('soru'); olaySay(`indirme/senaryo/${grade}/${exam.id}/soru`, `Senaryo PDF · ${grade}. sınıf ${exam.donem}-${exam.yazili} S${exam.senaryo}`) }}>PDF indir</button>
+        <button type="button" className="btn-secondary" onClick={() => { setMod('cozumlu'); olaySay(`indirme/senaryo/${grade}/${exam.id}/cozumlu`, `Çözümlü senaryo PDF · ${grade}. sınıf ${exam.donem}-${exam.yazili} S${exam.senaryo}`) }}>Çözümlü PDF indir</button>
       </div>
       {mod && createPortal(
         <div className="sp-kagit" aria-hidden="true">

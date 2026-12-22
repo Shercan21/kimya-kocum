@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { olaySay, videoKimligi } from '../data/sayac'
 import Icon from './Icon'
 import { useBackStep } from '../data/backNav'
 import { icerikYolu, sureYazi, videoAdresi, type KisaVideo } from '../data/content'
@@ -100,6 +101,7 @@ export function KisaVideoOynatici({ liste, baslangic, onClose }: { liste: KisaVi
           controlsList="nodownload"
           disablePictureInPicture
           onClick={degistir}
+          onPlay={() => olaySay(`izlenme/kisa/${videoKimligi(r.video.src)}`, `Kısa video · ${r.baslik}`)}
           onEnded={() => { if (i < liste.length - 1) git(1); else setDurdu(true) }}
         />
         <img className="kisa-logo" src={`${import.meta.env.BASE_URL}shercan-logo.png`} alt="SHERCAN" />
