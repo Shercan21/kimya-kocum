@@ -217,7 +217,7 @@ export default function WrittenExams({ grades, locked }: Props) {
                 </div>
                 <Html className="ybaglam" html={soru.baglam} />
                 {soru.maddeler.map(madde => (
-                  <div key={madde.h || 'tek'} className="ymadde">
+                  <div key={madde.h || 'tek'} className={madde.h ? 'ymadde' : 'ymadde tek'}>
                     {madde.h && <b>{madde.h})</b>}
                     <Html html={madde.s} />
                     <span className="yp">{madde.p} p</span>

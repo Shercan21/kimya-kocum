@@ -2102,6 +2102,14 @@ select.is-bad, input.is-bad { border-color: var(--coral-600) !important; }
   line-height: 1.5;
 }
 
+.ymadde.tek {
+  grid-template-columns: 1fr auto;
+}
+
+.ymadde.tek .ycevap {
+  grid-column: 1 / -1;
+}
+
 .ymadde .yp {
   color: var(--text-2);
   font-size: 13px;
