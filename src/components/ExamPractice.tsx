@@ -21,7 +21,11 @@ export default function ExamPractice({ grade, exam }: { grade: number; exam: Yaz
     try { localStorage.setItem(key, JSON.stringify(next)); setDraft(next); setError('') }
     catch { setDraft(next); setError('Cihazda kayıt yapılamadı. Sayfayı kapatmadan depolama alanını kontrol et; cevapların şu an yalnız bu ekranda.') }
   }
-  const html = (text: string) => <div dangerouslySetInnerHTML={{ __html: icerikHtml(text) }} />
+  // Bağlamdaki satır sonlarını koru (denklem, veri satırları ayrı satırda kalsın), tabloları kaydırılabilir yap.
+  const html = (text: string) => <div dangerouslySetInnerHTML={{ __html: icerikHtml(text)
+    .replace(/\n/g, '<br>')
+    .replace(/<table/g, '<div class="table-wrap"><table')
+    .replace(/<\/table>(<br>)?/g, '</table></div>') }} />
   const total = exam.sorular.reduce((n, q) => n + q.maddeler.reduce((s, m) => s + m.p, 0), 0)
   const remaining = draft ? Math.min(exam.sure * 60, Math.max(0, Math.ceil((draft.started + exam.sure * 60000 - now) / 1000))) : 0
   function save() {
