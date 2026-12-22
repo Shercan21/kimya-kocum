@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { KisaVideoListesi } from './KisaVideolar'
 import YaziliCozumVideosu from './YaziliCozumVideosu'
+import SenaryoPdf from './SenaryoPdf'
 import {
   foyAdresi,
   kisaVideoGruplari,
@@ -191,6 +192,8 @@ export default function WrittenExams({ grades, locked }: Props) {
               </div>
             </div>
           </div>
+
+          <SenaryoPdf key={`pdf-${grade}-${secili.id}`} grade={grade} exam={secili} />
 
           {kisaGruplar.length > 0 && <KisaTekrar grade={grade} gruplar={kisaGruplar} locked={locked} />}
 
