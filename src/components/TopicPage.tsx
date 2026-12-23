@@ -11,6 +11,7 @@ import LabPaketiKart from './LabPaketiKart'
 import VideoLesson from './VideoLesson'
 import { KisaVideoListesi } from './KisaVideolar'
 import './video.css'
+import { acilisYazi, videoKilidi } from '../data/videoTakvim'
 import {
   etkinlikler,
   konuAnlatimi,
@@ -81,6 +82,7 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
   // Yazılıya bağlanmış reeller yalnız o yazılı açıkken görünür.
   const [acikY, setAcikY] = useState<string[] | undefined>(undefined)
   const kisalar = found ? konununKisaVideolari(found.konu, acikY) : []
+  const kilit = video ? videoKilidi(grade, kod) : null
 
   useEffect(() => {
     let active = true
@@ -220,7 +222,18 @@ export default function TopicPage({ grade, kod, initialTab, initialTestLevel, in
 
       {error && <p className="program-message">{error}</p>}
 
-      {tab === 'video' && video && (
+      {tab === 'video' && video && kilit && (
+        <section className="card video-kilit">
+          <h3 className="card-title"><Icon name="lock" /> Ders videosu {acilisYazi(kilit)} açılacak</h3>
+          <p className="muted">Bu konunun videosu yıllık plana göre konunun işlendiği haftanın başında açılır. O zamana kadar yazılı anlatımla, deneylerle ve testlerle çalışabilirsin.</p>
+          <div className="row-actions start">
+            {konu.anlatim && <button type="button" className="btn-secondary" onClick={() => { setTab('anlatim'); window.scrollTo({ top: 0 }) }}>Yazılı anlatımı aç</button>}
+            <button type="button" className="primary-button" onClick={() => { setTab('test'); window.scrollTo({ top: 0 }) }}>Testlere geç ›</button>
+          </div>
+        </section>
+      )}
+
+      {tab === 'video' && video && !kilit && (
         <section className="card">
           <VideoLesson
             key={video.src}

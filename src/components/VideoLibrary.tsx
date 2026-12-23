@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { dersVideolari, sinifMufredati, sureYazi, type DersVideosu } from '../data/content'
 import './video.css'
+import { acilisYazi, videoKilidi } from '../data/videoTakvim'
 
 type Props = {
   grades: number[]
@@ -76,13 +77,14 @@ export default function VideoLibrary({ grades, locked, lockReason = 'Önceki kon
                         {bolum.konular.map(konu => {
                           const video = videolar[grade]?.[konu.kod]
                           const kilitli = locked?.has(`${grade}|${konu.kod}`) ?? false
-                          const acik = !!video && !kilitli
+                          const tarih = video ? videoKilidi(grade, konu.kod) : null
+                          const acik = !!video && !kilitli && !tarih
                           return (
                             <li key={konu.kod} className={kilitli ? 'is-locked' : undefined}>
                               <button
                                 type="button"
                                 disabled={!acik}
-                                title={kilitli ? lockReason : !video ? 'Video yakında' : undefined}
+                                title={kilitli ? lockReason : tarih ? `${acilisYazi(tarih)} açılır` : !video ? 'Video yakında' : undefined}
                                 onClick={() => onOpen(grade, konu.kod)}
                               >
                                 <span className="konu-kod">{konu.kod}</span>
@@ -91,11 +93,12 @@ export default function VideoLibrary({ grades, locked, lockReason = 'Önceki kon
                                   <small>
                                     {video ? `${sureYazi(video.sure)} · ` : ''}
                                     {video?.sorular?.length ? `${video.sorular.length} soru durağı · ` : ''}
-                                    {kilitli ? lockReason : video ? 'İzlemek için dokun' : 'Video hazırlanıyor'}
+                                    {kilitli ? lockReason : tarih ? `${acilisYazi(tarih)} açılır` : video ? 'İzlemek için dokun' : 'Video hazırlanıyor'}
                                   </small>
                                 </span>
                                 {!kilitli && !video && <span className="video-badge soon">Yakında</span>}
-                                {kilitli ? <Icon name="lock" size={16} /> : video ? <Icon name="play" size={16} /> : null}
+                                {!kilitli && tarih && <span className="video-badge soon">{acilisYazi(tarih).replace(' Pazartesi', '')}</span>}
+                                {kilitli || tarih ? <Icon name="lock" size={16} /> : video ? <Icon name="play" size={16} /> : null}
                               </button>
                             </li>
                           )
