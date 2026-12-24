@@ -86,6 +86,14 @@ export default function SenaryoPdf({ grade, exam }: Props) {
                 <span>Puan: ………</span>
               </div>
             )}
+            <div className="sp-son">
+              <p>Konu anlatımları, testler, çözüm videoları ve diğer senaryolar Kimya Koçum'da. Konu özeti föyleri için Instagram'dan <b>DM'e "FÖY {grade}"</b> yaz 📩</p>
+              <div className="sp-alt">
+                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></div>
+                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></div>
+                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></div>
+              </div>
+            </div>
           </section>
           <h2 className="sp-h2 sp-yeni">Yazılı Soruları</h2>
           {exam.sorular.map((soru, i) => (
@@ -119,15 +127,6 @@ export default function SenaryoPdf({ grade, exam }: Props) {
               )))}
             </>
           )}
-          <section className="sp-son">
-            <div className="sp-sbaslik">Kaç puan aldın? 🎯</div>
-            <p>Konu anlatımları, testler, çözüm videoları ve diğer senaryolar Kimya Koçum'da.<br />Konu özeti föyleri için Instagram'dan <b>DM'e "FÖY {grade}"</b> yaz 📩</p>
-            <div className="sp-alt">
-              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></div>
-              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></div>
-              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></div>
-            </div>
-          </section>
         </div>,
         document.body,
       )}
