@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { olaySay } from '../data/sayac'
-import { icerikHtml, type YaziliSinav } from '../data/content'
+import { icerikHtml, sinifMufredati, type YaziliSinav } from '../data/content'
 
 // Senaryoyu yazdırılabilir kâğıt olarak açar; tarayıcının "PDF olarak kaydet" seçeneğiyle indirilir.
-// Sorulu: cevap boşluklu kâğıt. Çözümlü: her maddenin altında cevap.
+// Biçim: kapak + MEB kazanımları → kazanım kodlu sorular → (çözümlü) cevap anahtarı → son sayfa.
+// Sorulu: cevap boşluklu kâğıt. Çözümlü: boşluksuz sorular, cevaplar sondaki cevap anahtarında.
 
 type Mod = 'soru' | 'cozumlu'
 type Props = { grade: number; exam: YaziliSinav }
@@ -37,6 +38,12 @@ export default function SenaryoPdf({ grade, exam }: Props) {
   }, [mod, grade, exam])
 
   const toplam = exam.sorular.reduce((s, q) => s + q.puan, 0)
+  const adlar = sinifMufredati(grade)?.kazanimlar ?? {}
+  const kazanimlar: { kod: string; ad: string; soru: number; puan: number }[] = []
+  for (const q of exam.sorular) {
+    const k = kazanimlar.find(x => x.kod === q.kazanim)
+    if (k) { k.soru += 1; k.puan += q.puan } else kazanimlar.push({ kod: q.kazanim, ad: adlar[q.kazanim] ?? '', soru: 1, puan: q.puan })
+  }
 
   return (
     <>
@@ -45,29 +52,47 @@ export default function SenaryoPdf({ grade, exam }: Props) {
         <button type="button" className="btn-secondary" onClick={() => { setMod('cozumlu'); olaySay(`indirme/senaryo/${grade}/${exam.id}/cozumlu`, `Çözümlü senaryo PDF · ${grade}. sınıf ${exam.donem}-${exam.yazili} S${exam.senaryo}`) }}>Çözümlü PDF indir</button>
       </div>
       {mod && createPortal(
-        <div className="sp-kagit" aria-hidden="true">
-          <header className="sp-bas">
-            <div className="sp-marka">
+        <div className={`sp-kagit sp-g${grade}`} aria-hidden="true">
+          <section className="sp-kapak">
+            <div className="sp-kbant">
+              <div className="sp-ksol">
+                <div className="sp-ksinif">{grade}. SINIF</div>
+                <div className="sp-kders">KİMYA</div>
+                <div className="sp-kyazili">{exam.donem}. DÖNEM {exam.yazili}. YAZILI{mod === 'cozumlu' ? ' · ÇÖZÜMLÜ' : ''}</div>
+                <div className="sp-kpill">Senaryo {exam.senaryo} · {exam.sorular.length} soru · {toplam} puan · {exam.sure} dakika</div>
+              </div>
               <img src={`${import.meta.env.BASE_URL}shercan-logo.png`} alt="" />
-              <span>Kimya Koçum</span>
             </div>
-            <div className="sp-baslik">
-              <b>{grade}. Sınıf Kimya · {exam.donem}. Dönem {exam.yazili}. Ortak Yazılı</b>
-              <span>Senaryo {exam.senaryo} · {exam.sorular.length} soru · {toplam} puan · {exam.sure} dakika{mod === 'cozumlu' ? ' · ÇÖZÜMLÜ' : ''}</span>
-            </div>
-          </header>
-          {mod === 'soru' && (
-            <div className="sp-ogrenci">
-              <span>Adı Soyadı: ……………………………………</span>
-              <span>Sınıf / No: ……………</span>
-              <span>Puan: ………</span>
-            </div>
-          )}
+            <ul className="sp-tik">
+              <li>MEB ortak yazılı senaryo dağılımına göre</li>
+              <li>Kazanım ve puan dağılımı</li>
+              <li>{mod === 'cozumlu' ? 'Cevap anahtarı son sayfalarda' : 'Cevap boşluklu, yazdırmaya hazır'}</li>
+            </ul>
+            <h2 className="sp-h2">MEB Kazanımları</h2>
+            <p className="sp-acik">Bu yazılıda aşağıdaki öğrenme çıktılarından sorumlusun.</p>
+            <table className="sp-kaz">
+              <thead><tr><th>Kazanım</th><th>Soru</th><th>Öğrenme çıktısı</th><th>Puan</th></tr></thead>
+              <tbody>
+                {kazanimlar.map(k => (
+                  <tr key={k.kod}><td><b>{k.kod}</b></td><td>{k.soru}</td><td>{k.ad}</td><td>{k.puan}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="sp-ipucu"><b>İpucu:</b> Önce soruları kendin çöz, süre tut ({exam.sure} dk). {mod === 'cozumlu' ? 'Sonra sondaki cevap anahtarıyla puanını hesapla!' : 'Sonra Kimya Koçum\'daki çözümlü PDF ile puanını hesapla!'}</div>
+            {mod === 'soru' && (
+              <div className="sp-ogrenci">
+                <span>Adı Soyadı: ……………………………………</span>
+                <span>Sınıf / No: ……………</span>
+                <span>Puan: ………</span>
+              </div>
+            )}
+          </section>
+          <h2 className="sp-h2 sp-yeni">Yazılı Soruları</h2>
           {exam.sorular.map((soru, i) => (
             <section key={i} className="sp-soru">
               <div className="sp-sbas">
                 <span className="sp-no">{i + 1}</span>
-                <b>Soru {i + 1}</b>
+                <span className="sp-kod">{soru.kazanim}</span>
                 <span className="sp-puan">{soru.puan} puan</span>
               </div>
               <Html className="sp-baglam" html={soru.baglam} />
@@ -76,20 +101,33 @@ export default function SenaryoPdf({ grade, exam }: Props) {
                   <div className="sp-mbas">
                     {m.h && <b>{m.h})</b>}
                     <Html html={m.s} />
-                    <span className="sp-puan">{m.p} p</span>
+                    {soru.maddeler.length > 1 && <span className="sp-puan">{m.p} p</span>}
                   </div>
-                  {mod === 'soru'
-                    ? <div className="sp-bosluk" />
-                    : <Html className="sp-cevap" html={m.c} />}
+                  {mod === 'soru' && <div className="sp-bosluk" />}
                 </div>
               ))}
             </section>
           ))}
-          <footer className="sp-alt">
-            <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></div>
-            <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></div>
-            <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></div>
-          </footer>
+          {mod === 'cozumlu' && (
+            <>
+              <h2 className="sp-h2 sp-yeni">Cevap Anahtarı</h2>
+              {exam.sorular.map((soru, i) => soru.maddeler.map((m, j) => (
+                <section key={`${i}-${j}`} className="sp-cv">
+                  <span className="sp-no">{i + 1}{m.h}</span>
+                  <Html html={m.c} />
+                </section>
+              )))}
+            </>
+          )}
+          <section className="sp-son">
+            <div className="sp-sbaslik">Kaç puan aldın? 🎯</div>
+            <p>Konu anlatımları, testler, çözüm videoları ve diğer senaryolar Kimya Koçum'da.<br />Konu özeti föyleri için Instagram'dan <b>DM'e "FÖY {grade}"</b> yaz 📩</p>
+            <div className="sp-alt">
+              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></div>
+              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></div>
+              <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></div>
+            </div>
+          </section>
         </div>,
         document.body,
       )}
