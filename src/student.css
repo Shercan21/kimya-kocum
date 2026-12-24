@@ -40,7 +40,8 @@
   .sp-kagit.sp-g10{--a:#0f766e;--k:#134e4a;--c:#ccfbf1}
   .sp-kagit.sp-g11{--a:#dc2626;--k:#7f1d1d;--c:#fee2e2}
   .sp-kagit.sp-g12{--a:#1d4ed8;--k:#1e3a8a;--c:#dbeafe}
-  .sp-kapak{break-after:page}
+  .sp-kapak{break-after:page;display:flex;flex-direction:column;height:268mm}
+  .sp-kapak .sp-son{margin-top:auto}
   .sp-kbant{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,var(--a),var(--k));color:#fff;border-radius:14px;padding:16px 22px}
   .sp-kbant img{width:30mm;height:30mm;object-fit:contain;background:#fff;border-radius:50%;padding:2mm}
   .sp-ksinif{font-size:34pt;font-weight:900;line-height:1;color:#fde047}
