@@ -89,9 +89,9 @@ export default function SenaryoPdf({ grade, exam }: Props) {
             <div className="sp-son">
               <p>Konu anlatımları, testler, çözüm videoları ve diğer senaryolar Kimya Koçum'da. Konu özeti föyleri için Instagram'dan <b>DM'e "FÖY {grade}"</b> yaz 📩</p>
               <div className="sp-alt">
-                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></div>
-                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></div>
-                <div className="sp-qr"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></div>
+                <a className="sp-qr" href="https://kimyakocum.com.tr/"><img src={`${import.meta.env.BASE_URL}qr/kimyakocum.svg`} alt="" /><span>Kimya Koçum<br />kimyakocum.com.tr</span></a>
+                <a className="sp-qr" href="https://www.instagram.com/shercan_hoca/"><img src={`${import.meta.env.BASE_URL}qr/instagram.svg`} alt="" /><span>Instagram<br />@shercan_hoca</span></a>
+                <a className="sp-qr" href="https://www.youtube.com/@shercan_hoca"><img src={`${import.meta.env.BASE_URL}qr/youtube.svg`} alt="" /><span>YouTube<br />@shercan_hoca</span></a>
               </div>
             </div>
           </section>
