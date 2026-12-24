@@ -5,14 +5,22 @@ import App from './App.tsx'
 import DomainMigration from './components/DomainMigration'
 import { loadPublishedCurriculum } from './data/content'
 import { startCloud } from './data/cloud'
+import CozumSayfasi from './components/CozumSayfasi'
+import { cozumParametresi } from './data/cozumParametresi'
 
 // Hesaptan başka cihazın verisi geldiyse uygulama yeni veriyle yeniden açılır.
 startCloud(() => window.location.reload())
 
+// Föy karekodu (?cozum=…) yalnız o sorunun çözüm videosunu açar; uygulamanın geri kalanı yüklenmez.
+const cozum = cozumParametresi()
 void loadPublishedCurriculum().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <DomainMigration />
-    <App />
+    {cozum ? <CozumSayfasi grade={cozum.grade} anahtar={cozum.anahtar} /> : (
+      <>
+        <DomainMigration />
+        <App />
+      </>
+    )}
   </StrictMode>,
 ))
 

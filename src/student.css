@@ -82,3 +82,13 @@
   .sp-qr{display:flex;align-items:center;gap:6px;font-size:8pt;font-weight:700;color:#334155;text-align:left}
   .sp-qr img{width:20mm;height:20mm}
 }
+
+/* Föy karekodu çözüm sayfası */
+.cozum-sayfa{max-width:520px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:14px}
+.cozum-sayfa-ust{display:flex;align-items:center;gap:10px}
+.cozum-sayfa-ust img{width:44px;height:44px;object-fit:contain}
+.cozum-sayfa-ust div{display:flex;flex-direction:column;line-height:1.2}
+.cozum-sayfa-ust span{font-size:.85rem;opacity:.75}
+.cozum-sayfa-video h1{font-size:1.05rem;margin:0 0 8px}
+.cozum-sayfa-devam{text-align:center;text-decoration:none}
+.cozum-sayfa .video-frame{aspect-ratio:9/16;max-height:76vh;margin:0 auto}
